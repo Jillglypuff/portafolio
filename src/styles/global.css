@@ -1374,6 +1374,80 @@ html.theme-day .signature-name {
   color: #0f172a !important;
 }
 
+/* Day Mode overrides for newer blog card classes (entries #57-#62+) */
+html.theme-day .post-card .intro-box {
+  background: rgba(255, 75, 145, 0.05) !important;
+  border-left: 4px solid var(--rose, #ff4b91) !important;
+}
+html.theme-day .post-card .intro-lead {
+  color: #0f172a !important;
+}
+html.theme-day .post-card .intro-lead strong {
+  color: #d4145a !important;
+}
+html.theme-day .post-card .intro-description {
+  color: #334155 !important;
+}
+html.theme-day .post-card .banner-box {
+  background: #f8fafc !important;
+  border: 1px solid rgba(255, 75, 145, 0.3) !important;
+}
+html.theme-day .post-card .banner-label {
+  color: #475569 !important;
+}
+html.theme-day .post-card .banner-link {
+  color: #d4145a !important;
+}
+html.theme-day .post-card .section-heading {
+  color: #0f172a !important;
+  border-bottom-color: rgba(255, 75, 145, 0.25) !important;
+}
+html.theme-day .post-card .section-paragraph {
+  color: #334155 !important;
+}
+html.theme-day .post-card .remember-title {
+  color: #d4145a !important;
+}
+html.theme-day .post-card .remember-item {
+  padding: 1rem 1.25rem !important;
+  border-radius: 0.75rem !important;
+  gap: 0.85rem !important;
+}
+html.theme-day .post-card .remember-text {
+  color: #334155 !important;
+  line-height: 1.65 !important;
+}
+html.theme-day .post-card .remember-text code {
+  background: #fdf2f8 !important;
+  color: #be185d !important;
+  border: 1px solid rgba(255, 75, 145, 0.3) !important;
+  padding: 0.15rem 0.4rem !important;
+  border-radius: 0.3rem !important;
+}
+html.theme-day .post-card .closing-paragraph {
+  color: #1e293b !important;
+}
+html.theme-day .post-card .closing-callout {
+  color: #d4145a !important;
+}
+html.theme-day .post-card .closing-signature {
+  color: #475569 !important;
+}
+html.theme-day .post-card .signature-name {
+  color: #0f172a !important;
+}
+html.theme-day .post-card code:not(pre code) {
+  background: #f1f5f9 !important;
+  color: #be185d !important;
+  border: 1px solid rgba(255, 75, 145, 0.25) !important;
+}
+html.theme-day .blog-header .back-link {
+  color: #d4145a !important;
+}
+html.theme-day .blog-header .post-meta {
+  color: #475569 !important;
+}
+
 /* Back Link across all blog templates */
 .blog-post-page .back-link,
 .blog-view .back-link {

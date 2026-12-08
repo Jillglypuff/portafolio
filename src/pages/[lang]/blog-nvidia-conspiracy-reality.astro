@@ -475,7 +475,7 @@ const currentContent = content[lang as keyof typeof content] || content.en;
             <section class="content-section">
               <h2 class="section-heading">{sec.heading}</h2>
               {sec.paragraphs.map((p) => (
-                <p class="section-paragraph" set:html={p} />
+                <p class="section-paragraph" set:html={p.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*([^*]+)\*/g, '<em>$1</em>')} />
               ))}
               {sec.code && (
                 <div class="code-block-wrapper">

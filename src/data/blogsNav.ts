@@ -1,4 +1,4 @@
-// Auto-generated blog navigation list in chronological order (01 to 61)
+// Auto-generated blog navigation list in chronological order (01 to 62)
 
 export interface BlogPostNav {
   number: string;
@@ -924,6 +924,21 @@ export const BLOG_POSTS: BlogPostNav[] = [
       "es": "PHP Security Release Nov 2026",
       "en": "PHP Security Release Nov 2026",
       "pt": "PHP Security Release Nov 2026"
+    }
+  },
+  {
+    "number": "62",
+    "slug": "blog-nano-banana-parallax",
+    "publishDate": "2026-12-08",
+    "titles": {
+      "es": "Querido Diario, Probé el Skill nano-banana-parallax de Google y Armé un Escritorio Nocturno 2.5D Interactivo 🌸",
+      "en": "Dear Diary, I Tested Google's nano-banana-parallax Skill & Built an Interactive 2.5D Cozy Dev Desk Demo 🌸",
+      "pt": "Querido Diário, Testei a Skill nano-banana-parallax do Google e Criei um Setup Noturno 2.5D Interativo 🌸"
+    },
+    "shortTitles": {
+      "es": "Skill nano-banana-parallax 2.5D",
+      "en": "nano-banana-parallax Skill 2.5D",
+      "pt": "Skill nano-banana-parallax 2.5D"
     }
   }
 ];

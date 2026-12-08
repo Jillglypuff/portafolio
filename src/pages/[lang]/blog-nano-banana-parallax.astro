@@ -1,0 +1,606 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import { useTranslations } from '../../i18n/utils';
+import Animations from '../../components/Animations.vue';
+import CommentsSection from '../../components/CommentsSection.vue';
+import BlogNavigation from '../../components/BlogNavigation.astro';
+import NanoBananaParallaxDemo from '../../components/NanoBananaParallaxDemo.vue';
+
+export function getStaticPaths() {
+  return [
+    { params: { lang: 'en' } },
+    { params: { lang: 'es' } },
+    { params: { lang: 'pt' } },
+  ];
+}
+
+const { lang } = Astro.params;
+const t = useTranslations(lang as any);
+
+const content = {
+  en: {
+    title: "Dear Diary, I Tested Google's nano-banana-parallax Skill & Built an Interactive 2.5D Cozy Dev Desk Demo 🌸",
+    date: "December 8, 2026",
+    subtitle: "Exploring google-gemini/demolab, Nano Banana 3 RGBA layer decomposition, sharp image pipelines & GPU-accelerated 2.5D storytelling by Jill",
+    back: 'Back to Home',
+    intro: "Usually, creating a multi-plane 2.5D parallax website meant begging a designer to manually slice a Photoshop file into 5 transparent PNGs without breaking edges. Today I tested <code>npx skills add google-gemini/demolab --skill nano-banana-parallax</code>—and built a live 2.5D Cozy Dev Desk demo right inside this post so you can play with the depth layers yourself.",
+    introDesc: "What does the nano-banana-parallax skill actually teach your coding agent? How does Nano Banana 3 split flat key art into aligned RGBA planes, why does the pipeline rely on sharp and Playwright QA, and how do you keep CSS 3D parallax buttery smooth at 60fps without layout thrashing?",
+    bannerLabel: "Official Google Gemini DemoLab Repository:",
+    bannerUrl: "https://github.com/google-gemini/demolab",
+    demoHeading: "Interactive Demo: Cozy Dev Desk 2.5D 🌸",
+    demoDesc: "Move your cursor over the scene (or scroll past it) to see 4 independent transparent planes react at different parallax speeds. Click 'Explode Z-Layers' or 'Depth Map' to inspect the rainy skyline, dual IDE monitors, rose-gold wine glass, and sleeping cat.",
+    sections: [
+      {
+        heading: "1. What Is the nano-banana-parallax Skill?",
+        paragraphs: [
+          "Installing a skill via <code>npx skills add google-gemini/demolab --skill nano-banana-parallax</code> gives your coding agent a specialized blueprint for turning static artwork into **scroll-driven and pointer-driven 2.5D storytelling interfaces**.",
+          "Unlike generic frontend prompts that just slap a cheap `background-attachment: fixed` on a JPEG and call it a day, this skill pairs with Google's **Nano Banana 3** model—which supports **native alpha transparency and layer decomposition**.",
+          "Instead of outputting a single flattened image, Nano Banana 3 generates aligned, transparent RGBA PNG planes: **Background** (sky/horizon), **Midground** (architecture/monitors), and **Foreground** (desk props & lighting) with clean cut-out edges."
+        ]
+      },
+      {
+        heading: "2. Under the Hood: From Key Art to GPU-Composited Layers",
+        paragraphs: [
+          "What makes `nano-banana-parallax` genuinely engineering-focused is the asset and QA pipeline it enforces:",
+          "• **RGBA Processing with Node & `sharp`:** After generating or decomposing layers, the workflow uses `sharp` to trim excess transparent bounding boxes, align pixel coordinates, and compress assets into lightweight WebP/PNG planes.",
+          "• **GPU-Only Transforms (`translate3d`):** The skill explicitly avoids animating `top`, `left`, or `margin`, which trigger expensive browser layout recalculations. Every plane moves exclusively via `transform: translate3d(x, y, z)` inside a CSS `perspective` container.",
+          "• **Automated Playwright QA:** Before declaring victory, the agent runs headless Playwright checks to verify element overlap, responsive viewport bounds, and WCAG text contrast against shifting backgrounds.",
+          "• **Accessibility First:** Every parallax layer respects `@media (prefers-reduced-motion: reduce)` so motion-sensitive users still see a crisp, static composition."
+        ],
+        codeLabel: "The nano-banana-parallax Engineering Pipeline",
+        code: `$ npx skills add google-gemini/demolab --skill nano-banana-parallax
+
+[1. DECOMPOSE]  Nano Banana 3 generates aligned RGBA planes (Alpha Channel)
+       │
+       ▼
+[2. OPTIMIZE]   Node.js + sharp trims, aligns & compresses PNG/WebP layers
+       │
+       ▼
+[3. COMPOSITE]  CSS perspective + translate3d(x, y, z) on GPU compositor thread
+       │
+       ▼
+[4. VERIFY QA]  Playwright checks responsive bounds, FPS & WCAG contrast`
+      }
+    ],
+    rememberTitle: "Things I Want To Remember 🌸",
+    rememberItems: [
+      "<strong>Skill Installation:</strong> Add the skill with <code>npx skills add google-gemini/demolab --skill nano-banana-parallax</code>.",
+      "<strong>Nano Banana 3 Advantage:</strong> Native RGBA alpha decomposition removes the painful manual Photoshop layer-slicing bottleneck.",
+      "<strong>60fps Rule:</strong> Always animate parallax planes using <code>translate3d()</code> inside a <code>preserve-3d</code> container—never mutate layout properties like <code>top</code> or <code>left</code>.",
+      "<strong>Built-in QA:</strong> Combining <code>sharp</code> for image optimization and Playwright for contrast/layout checks keeps creative 2.5D pages production-ready.",
+      "<strong>Accessibility:</strong> Always disable parallax motion when <code>prefers-reduced-motion: reduce</code> is enabled."
+    ],
+    closing: "Turning a flat late-night coding setup into 4 interactive 3D planes took way less effort than slicing layers manually—and clicking 'Explode Z-Layers' never gets old. Give the demo above a spin! 🌸",
+    signature: "Jill"
+  },
+  es: {
+    title: "Querido Diario, Probé el Skill nano-banana-parallax de Google y Armé un Escritorio Nocturno 2.5D Interactivo 🌸",
+    date: "8 de diciembre de 2026",
+    subtitle: "Explorando google-gemini/demolab, descomposición de capas RGBA con Nano Banana 3, pipelines con sharp y parallax 2.5D a 60fps por Jill",
+    back: 'Volver al Inicio',
+    intro: "Normalmente, crear una web parallax 2.5D real implicaba suplicarle a alguien de diseño que recortara a mano un archivo de Photoshop en 5 PNGs transparentes. Hoy probé <code>npx skills add google-gemini/demolab --skill nano-banana-parallax</code> y armé una demostración interactiva de mi escritorio nocturno 2.5D justo aquí abajo para que puedas inspeccionar cada plano.",
+    introDesc: "¿Qué hace exactamente el skill nano-banana-parallax cuando lo instalas en tu agente? ¿Cómo divide Nano Banana 3 una escena en capas RGBA alineadas, por qué el flujo usa sharp y Playwright para QA, y cómo logramos que el parallax corra fluido en GPU sin trabar el navegador?",
+    bannerLabel: "Repositorio Oficial Google Gemini DemoLab:",
+    bannerUrl: "https://github.com/google-gemini/demolab",
+    demoHeading: "Demostración Interactiva: Escritorio Nocturno 2.5D 🌸",
+    demoDesc: "Mueve el cursor sobre la escena (o haz scroll) para ver cómo los 4 planos independientes se desplazan a distinta velocidad. Pulsa 'Descomponer Capas Z' o 'Mapa de Profundidad' para inspeccionar la ciudad lluviosa, los monitores IDE, la copa oro rosa y el gatito.",
+    sections: [
+      {
+        heading: "1. ¿Qué Es el Skill nano-banana-parallax?",
+        paragraphs: [
+          "Instalar este skill mediante <code>npx skills add google-gemini/demolab --skill nano-banana-parallax</code> le entrega a tu agente de programación una guía especializada para construir **experiencias narrativas 2.5D controladas por scroll y puntero**.",
+          "A diferencia de los prompts genéricos que apenas ponen un triste `background-attachment: fixed`, este skill trabaja junto a **Nano Banana 3**, el modelo de imagen de Google con soporte nativo para **transparencia alfa y descomposición por capas**.",
+          "En lugar de generar una imagen plana, Nano Banana 3 produce planos RGBA PNG perfectamente alineados: **Fondo** (cielo y ciudad), **Plano Medio** (monitores y luces) y **Primer Plano** (teclado, copa oro rosa y atmósfera) con bordes limpios."
+        ]
+      },
+      {
+        heading: "2. Por Debajo del Capó: De Capas RGBA a Composición en GPU",
+        paragraphs: [
+          "Lo más interesante de `nano-banana-parallax` desde el punto de vista técnico es la disciplina de ingeniería que exige:",
+          "• **Procesamiento RGBA con Node y `sharp`:** Tras generar las capas, el pipeline usa `sharp` para recortar márgenes transparentes vacíos, alinear coordenadas y comprimir los planos en WebP/PNG ligeros.",
+          "• **Transformaciones en GPU (`translate3d`):** Evita animar `top`, `left` o `margin` (que obligan al navegador a recalcular el layout). Cada capa se mueve con `transform: translate3d(x, y, z)` dentro de un contenedor con `perspective`.",
+          "• **QA Automatizado con Playwright:** El skill instruye al agente a correr pruebas en Playwright verificando que ninguna capa corte texto importante y que el contraste WCAG se mantenga legible al hacer scroll.",
+          "• **Accesibilidad:** Respeta `@media (prefers-reduced-motion: reduce)` para que quienes prefieren menos movimiento vean una composición estática limpia."
+        ],
+        codeLabel: "Pipeline Técnico de nano-banana-parallax",
+        code: `$ npx skills add google-gemini/demolab --skill nano-banana-parallax
+
+[1. DESCOMPONER] Nano Banana 3 genera planos RGBA con canal alfa nativo
+       │
+       ▼
+[2. OPTIMIZAR]   Node.js + sharp recorta, alinea y comprime cada capa
+       │
+       ▼
+[3. COMPONER]    CSS perspective + translate3d(x, y, z) en hilo de GPU
+       │
+       ▼
+[4. VERIFICAR]   Playwright valida márgenes, fluidez y contraste WCAG`
+      }
+    ],
+    rememberTitle: "Cosas que quiero recordar 🌸",
+    rememberItems: [
+      "<strong>Instalación del Skill:</strong> Se agrega con <code>npx skills add google-gemini/demolab --skill nano-banana-parallax</code>.",
+      "<strong>Ventaja de Nano Banana 3:</strong> La descomposición nativa con transparencia alfa elimina el trabajo manual de recortar capas en Photoshop.",
+      "<strong>Regla de 60fps:</strong> Mover planos parallax siempre con <code>translate3d()</code> dentro de un contenedor <code>preserve-3d</code>; nunca tocar <code>top</code> o <code>left</code>.",
+      "<strong>QA Integrado:</strong> Usar <code>sharp</code> para optimizar capas y Playwright para validar contraste mantiene la página ligera y accesible.",
+      "<strong>Accesibilidad:</strong> Desactivar desplazamientos cuando el usuario tiene activado <code>prefers-reduced-motion: reduce</code>."
+    ],
+    closing: "Convertir una escena nocturna de programación en 4 planos 3D interactivos fue muchísimo más rápido que recortar capas a mano, y jugar con el botón de 'Descomponer Capas Z' es súper satisfactorio. ¡Prueba la demo arriba! 🌸",
+    signature: "Jill"
+  },
+  pt: {
+    title: "Querido Diário, Testei a Skill nano-banana-parallax do Google e Criei um Setup Noturno 2.5D Interativo 🌸",
+    date: "8 de dezembro de 2026",
+    subtitle: "Explorando google-gemini/demolab, decomposição de camadas RGBA com Nano Banana 3, pipelines com sharp e parallax 2.5D a 60fps por Jill",
+    back: 'Voltar ao Início',
+    intro: "Normalmente, criar um site parallax 2.5D exigia fatiar manualmente um arquivo do Photoshop em vários PNGs transparentes. Hoje testei <code>npx skills add google-gemini/demolab --skill nano-banana-parallax</code> e construí uma demonstração interativa do meu setup noturno 2.5D aqui no post para você testar as camadas ao vivo.",
+    introDesc: "O que a skill nano-banana-parallax realmente ensina ao agente? Como o Nano Banana 3 divide uma cena em planos RGBA alinhados, como o pipeline usa sharp e Playwright para QA e como manter o parallax fluido na GPU a 60fps?",
+    bannerLabel: "Repositório Oficial Google Gemini DemoLab:",
+    bannerUrl: "https://github.com/google-gemini/demolab",
+    demoHeading: "Demonstração Interativa: Setup Noturno 2.5D 🌸",
+    demoDesc: "Mova o cursor sobre a cena (ou role a página) para ver os 4 planos transparentes reagirem em velocidades distintas. Clique em 'Explodir Camadas Z' ou 'Mapa de Profundidade' para inspecionar a cidade chuvosa, monitores IDE, taça ouro rosa e o gatinho.",
+    sections: [
+      {
+        heading: "1. O Que É a Skill nano-banana-parallax?",
+        paragraphs: [
+          "Instalar essa skill com <code>npx skills add google-gemini/demolab --skill nano-banana-parallax</code> dá ao seu agente um roteiro completo para criar **experiências 2.5D guiadas por scroll e ponteiro**.",
+          "Ao contrário de prompts genéricos que apenas aplicam `background-attachment: fixed`, a skill aproveita o **Nano Banana 3**, modelo com suporte nativo a **transparência alfa e decomposição de camadas**.",
+          "Em vez de entregar uma imagem achatada, ele gera planos RGBA PNG alinhados: **Fundo**, **Plano Médio** e **Primeiro Plano** prontos para composição espacial."
+        ]
+      },
+      {
+        heading: "2. Por Baixo dos Panos: Das Camadas RGBA à Composição na GPU",
+        paragraphs: [
+          "O diferencial técnico da `nano-banana-parallax` está no pipeline rigoroso de engenharia:",
+          "• **Processamento RGBA com Node e `sharp`:** Recorta bordas transparentes desnecessárias, alinha coordenadas e comprime as camadas em WebP/PNG leves.",
+          "• **Transformações na GPU (`translate3d`):** Evita animar `top` ou `left` para não causar *layout thrashing*. Tudo roda via `transform: translate3d(x, y, z)` dentro de um container `perspective`.",
+          "• **QA Automatizado com Playwright:** Verifica enquadramento responsivo, ausência de cortes indesejados e contraste WCAG.",
+          "• **Acessibilidade:** Respeita `@media (prefers-reduced-motion: reduce)` automaticamente."
+        ],
+        codeLabel: "Pipeline Técnico da nano-banana-parallax",
+        code: `$ npx skills add google-gemini/demolab --skill nano-banana-parallax
+
+[1. DECOMPOR]   Nano Banana 3 gera planos RGBA com canal alfa nativo
+       │
+       ▼
+[2. OTIMIZAR]   Node.js + sharp recorta, alinha e comprime camadas
+       │
+       ▼
+[3. COMPOR]     CSS perspective + translate3d(x, y, z) na GPU
+       │
+       ▼
+[4. VERIFICAR]  Playwright valida layout, fluidez e contraste WCAG`
+      }
+    ],
+    rememberTitle: "Coisas que quero lembrar 🌸",
+    rememberItems: [
+      "<strong>Instalação da Skill:</strong> Adicione com <code>npx skills add google-gemini/demolab --skill nano-banana-parallax</code>.",
+      "<strong>Vantagem do Nano Banana 3:</strong> Decomposição nativa com canal alfa elimina o trabalho manual de fatiar camadas.",
+      "<strong>Regra dos 60fps:</strong> Anime planos parallax sempre com <code>translate3d()</code> em container <code>preserve-3d</code>.",
+      "<strong>QA Integrado:</strong> <code>sharp</code> + Playwright mantêm os assets leves e o contraste legível.",
+      "<strong>Acessibilidade:</strong> Respeite sempre <code>prefers-reduced-motion: reduce</code>."
+    ],
+    closing: "Transformar um setup noturno de código em 4 planos 3D interativos foi muito mais rápido do que fatiar camadas manualmente—e brincar com o botão 'Explodir Camadas Z' é viciante! Teste a demo acima! 🌸",
+    signature: "Jill"
+  }
+};
+
+const currentContent = content[lang as keyof typeof content] || content.en;
+---
+
+<Layout title={currentContent.title} description={currentContent.subtitle}>
+  <Nav currentLang={lang} />
+  <main class="container">
+    <div class="content-wrapper">
+      <header class="blog-header">
+        <a href={`/${lang}/`} class="back-link">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m15 18-6-6 6-6"/>
+          </svg>
+          {currentContent.back}
+        </a>
+        <div class="post-meta">
+          <span class="post-date">{currentContent.date}</span>
+          <span class="post-separator">•</span>
+          <span class="post-author">Jill</span>
+        </div>
+        <h1 class="post-title">{currentContent.title}</h1>
+        <p class="post-subtitle">{currentContent.subtitle}</p>
+      </header>
+
+      <article class="post-card">
+        <div class="intro-box">
+          <p class="intro-lead" set:html={currentContent.intro} />
+          <p class="intro-description">{currentContent.introDesc}</p>
+        </div>
+
+        {currentContent.bannerUrl && (
+          <div class="banner-box">
+            <span class="banner-label">{currentContent.bannerLabel}</span>
+            <a href={currentContent.bannerUrl} target="_blank" rel="noopener noreferrer" class="banner-link">
+              {currentContent.bannerUrl}
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="external-icon">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                <polyline points="15 3 21 3 21 9"></polyline>
+                <line x1="10" y1="14" x2="21" y2="3"></line>
+              </svg>
+            </a>
+          </div>
+        )}
+
+        <div class="article-body">
+          <section class="content-section">
+            <h2 class="section-heading">{currentContent.demoHeading}</h2>
+            <p class="section-paragraph">{currentContent.demoDesc}</p>
+            <NanoBananaParallaxDemo client:load lang={lang} />
+          </section>
+
+          {currentContent.sections.map((sec) => (
+            <section class="content-section">
+              <h2 class="section-heading">{sec.heading}</h2>
+              {sec.paragraphs.map((p) => (
+                <p class="section-paragraph" set:html={p.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*([^*]+)\*/g, '<em>$1</em>')} />
+              ))}
+              {sec.code && (
+                <div class="code-block-wrapper">
+                  {sec.codeLabel && <span class="code-label">{sec.codeLabel}</span>}
+                  <pre class="ascii-code"><code>{sec.code}</code></pre>
+                </div>
+              )}
+            </section>
+          ))}
+
+          <section class="remember-box">
+            <h2 class="remember-title">{currentContent.rememberTitle}</h2>
+            <ul class="remember-list">
+              {currentContent.rememberItems.map((item) => (
+                <li class="remember-item">
+                  <span class="remember-dot">🌸</span>
+                  <div class="remember-text" set:html={item} />
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <div class="conclusion-box">
+            <p class="closing-paragraph">{currentContent.closing}</p>
+            <p class="closing-callout">Keep designing with depth! 🌸</p>
+            <div class="closing-signature">
+              <span>With love & code,</span>
+              <div class="signature-name">{currentContent.signature}</div>
+            </div>
+          </div>
+        </div>
+
+        <BlogNavigation currentSlug="blog-nano-banana-parallax" />
+
+        <div class="comments-wrapper">
+          <CommentsSection 
+            client:load 
+            lang={lang} 
+            postSlug="blog-nano-banana-parallax" 
+          />
+        </div>
+      </article>
+    </div>
+  </main>
+  <Animations />
+</Layout>
+
+<style>
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+  }
+
+  .content-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .blog-header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #ff9ec4;
+    text-decoration: none;
+    font-size: 0.95rem;
+    font-weight: 500;
+    transition: transform 0.2s ease, color 0.2s ease;
+    align-self: flex-start;
+  }
+
+  .back-link:hover {
+    color: #ffb8d4;
+    transform: translateX(-4px);
+  }
+
+  .post-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #94a3b8;
+    font-size: 0.9rem;
+  }
+
+  .post-title {
+    font-size: 2.25rem;
+    font-weight: 800;
+    line-height: 1.25;
+    color: #f8fafc;
+    letter-spacing: -0.02em;
+  }
+
+  .post-subtitle {
+    font-size: 1.15rem;
+    color: #94a3b8;
+    line-height: 1.5;
+  }
+
+  .post-card {
+    background: rgba(30, 41, 59, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 1.25rem;
+    padding: 2.5rem;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+  }
+
+  .intro-box {
+    background: rgba(255, 158, 196, 0.05);
+    border-left: 4px solid #ff9ec4;
+    padding: 1.5rem 1.75rem;
+    border-radius: 0.5rem 1rem 1rem 0.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .intro-lead {
+    font-size: 1.2rem;
+    line-height: 1.7;
+    color: #f1f5f9;
+    margin-bottom: 0.75rem;
+  }
+
+  .intro-lead :global(strong) {
+    color: #ff9ec4;
+  }
+
+  .intro-lead :global(code) {
+    background: rgba(15, 23, 42, 0.8);
+    color: #ff9ec4;
+    padding: 0.2rem 0.4rem;
+    border-radius: 0.3rem;
+    font-size: 0.9em;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  .intro-description {
+    font-size: 1.05rem;
+    line-height: 1.6;
+    color: #cbd5e1;
+    margin: 0;
+  }
+
+  .banner-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid rgba(255, 158, 196, 0.2);
+    border-radius: 0.75rem;
+    padding: 0.85rem 1.25rem;
+    margin-bottom: 2.5rem;
+    font-size: 0.9rem;
+  }
+
+  .banner-label {
+    color: #94a3b8;
+  }
+
+  .banner-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: #ff9ec4;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    font-weight: 500;
+    word-break: break-all;
+    transition: color 0.2s ease;
+  }
+
+  .banner-link:hover {
+    color: #ffb8d4;
+  }
+
+  .external-icon {
+    flex-shrink: 0;
+  }
+
+  .article-body {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+  }
+
+  .content-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .section-heading {
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: #f8fafc;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding-bottom: 0.5rem;
+    margin-top: 0.5rem;
+  }
+
+  .section-paragraph {
+    font-size: 1.05rem;
+    line-height: 1.75;
+    color: #cbd5e1;
+    margin: 0;
+  }
+
+  .section-paragraph :global(strong) {
+    color: #f8fafc;
+    font-weight: 600;
+  }
+
+  .section-paragraph :global(code) {
+    background: rgba(15, 23, 42, 0.8);
+    color: #ff9ec4;
+    padding: 0.2rem 0.4rem;
+    border-radius: 0.3rem;
+    font-size: 0.95em;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    border: 1px solid rgba(255, 158, 196, 0.2);
+  }
+
+  .code-block-wrapper {
+    background: #090d16;
+    border: 1px solid rgba(255, 158, 196, 0.2);
+    border-radius: 0.85rem;
+    overflow: hidden;
+    margin: 1.25rem 0;
+  }
+
+  .code-label {
+    display: block;
+    background: rgba(255, 158, 196, 0.08);
+    color: #ff9ec4;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 0.6rem 1.25rem;
+    border-bottom: 1px solid rgba(255, 158, 196, 0.15);
+    letter-spacing: 0.03em;
+  }
+
+  .ascii-code {
+    margin: 0;
+    padding: 1.25rem;
+    overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: #38bdf8;
+  }
+
+  .remember-box {
+    background: linear-gradient(135deg, rgba(255, 158, 196, 0.1) 0%, rgba(147, 51, 234, 0.08) 100%);
+    border: 1px solid rgba(255, 158, 196, 0.25);
+    border-radius: 1rem;
+    padding: 2rem;
+    margin-top: 1rem;
+  }
+
+  .remember-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #ff9ec4;
+    margin-bottom: 1.25rem;
+  }
+
+  .remember-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .remember-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .remember-dot {
+    font-size: 1.1rem;
+    line-height: 1.5;
+  }
+
+  .remember-text {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: #cbd5e1;
+  }
+
+  .remember-text :global(strong) {
+    color: #fff;
+    font-weight: 600;
+  }
+
+  .remember-text :global(code) {
+    background: rgba(15, 23, 42, 0.8);
+    color: #ff9ec4;
+    padding: 0.15rem 0.35rem;
+    border-radius: 0.25rem;
+    font-size: 0.9em;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  .conclusion-box {
+    background: rgba(15, 23, 42, 0.6);
+    border-radius: 1rem;
+    padding: 1.75rem;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  .closing-paragraph {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: #cbd5e1;
+    margin-bottom: 1.25rem;
+  }
+
+  .closing-callout {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #ff9ec4;
+    margin-bottom: 1.5rem;
+  }
+
+  .closing-signature {
+    color: #94a3b8;
+    font-size: 0.95rem;
+  }
+
+  .signature-name {
+    font-weight: 700;
+    color: #f8fafc;
+    margin-top: 0.25rem;
+  }
+
+  .comments-wrapper {
+    margin-top: 3rem;
+  }
+
+  @media (max-width: 768px) {
+    .container {
+      padding: 1.5rem 1rem;
+    }
+    
+    .post-card {
+      padding: 1.5rem;
+    }
+
+    .post-title {
+      font-size: 1.75rem;
+    }
+  }
+</style>
