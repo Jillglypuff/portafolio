@@ -1,0 +1,623 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import { useTranslations } from '../../i18n/utils';
+import Animations from '../../components/Animations.vue';
+import CommentsSection from '../../components/CommentsSection.vue';
+import BlogNavigation from '../../components/BlogNavigation.astro';
+
+export function getStaticPaths() {
+  return [
+    { params: { lang: 'en' } },
+    { params: { lang: 'es' } },
+    { params: { lang: 'pt' } },
+  ];
+}
+
+const { lang } = Astro.params;
+const t = useTranslations(lang as any);
+
+const content = {
+  en: {
+    title: "Dear Diary, A Technical Deep Dive Into Rust: Ownership, The Borrow Checker & Honest Pros and Cons 🌸",
+    date: "December 16, 2026",
+    subtitle: "Moving past the 'Rewrite It in Rust' memes: memory safety without GC, fearless concurrency, compile times, async friction & when to actually use it by Jill",
+    back: 'Back to Home',
+    intro: "If you spend five minutes on tech Twitter or Hacker News, someone will tell you to <strong>'rewrite it in Rust'</strong>. Behind the memes, Rust has genuinely reshaped modern infrastructure—powering everything from AWS Firecracker and Linux kernel drivers to JavaScript bundlers like Rolldown and SWC. Today let's look past the hype and break down how Rust actually works, plus its real engineering pros and cons.",
+    introDesc: "How does Rust achieve C-level performance and memory safety without a Garbage Collector? Why does fighting the Borrow Checker feel so humbling at first, why are compile times slow, and when is Rust overkill compared to Go or TypeScript? Here is the honest technical breakdown.",
+    bannerLabel: "Official Rust Language Documentation & The Rust Book:",
+    bannerUrl: "https://doc.rust-lang.org/book/",
+    sections: [
+      {
+        heading: "1. The Core Idea: Memory Safety at Compile Time (No Garbage Collector)",
+        paragraphs: [
+          "To understand Rust, you have to understand the historical tradeoff every systems language had to pick between:",
+          "• **Manual Memory Management (C / C++):** Blazingly fast with zero runtime overhead, but humans inevitably make mistakes—leading to *use-after-free*, *double frees*, *dangling pointers*, and *buffer overflows* (which account for ~70% of high-severity CVEs in large C/C++ codebases).",
+          "• **Garbage Collection (Java, Go, JavaScript, Python):** Safe and ergonomic because a runtime Garbage Collector tracks and frees unused heap objects automatically—at the cost of higher RAM usage and unpredictable GC pause spikes on tail latency.",
+          "**Rust chooses a third path:** It enforces strict memory rules **at compile time** through three concepts: **Ownership** (every value has a single owner and is dropped when it leaves scope), **Borrowing** (either multiple immutable `&T` readers OR one exclusive mutable `&mut T` writer, never both at once), and **Lifetimes** (`'a`, ensuring references never outlive the data they point to)."
+        ],
+        codeLabel: "Memory Management Models: C++ vs. Go/JS vs. Rust",
+        code: `C / C++ (Manual)                 Go / JS / Java (GC)              Rust (Ownership)
+─────────────────────            ─────────────────────            ─────────────────────
+• Zero runtime GC                • Runtime GC pauses              • Zero runtime GC
+• Full control over RAM          • Higher memory overhead         • Predictable P99 latency
+• Footguns: UAF, null,           • Safe by default                • Compiler rejects UAF,
+  data races at runtime            (data races still possible)      null & data races BEFORE
+                                                                    the binary even compiles`
+      },
+      {
+        heading: "2. The Pros: Where Rust Genuinely Dominates",
+        paragraphs: [
+          "**1. Memory Safety & Predictable Tail Latency:** Because there is no Garbage Collector scanning the heap mid-request, Rust services deliver razor-flat P99 latencies while keeping memory footprints tiny—often 5x to 10x lower RAM than equivalent JVM or Node.js services.",
+          "**2. Fearless Concurrency (`Send` & `Sync`):** In most languages, multi-threaded data races happen silently in production at 3 AM. Rust's type system uses the `Send` and `Sync` traits so the compiler literally refuses to compile code that shares unsynchronized mutable state across threads.",
+          "**3. No `null`, No Unchecked Exceptions (`Option<T>` & `Result<T, E>`):** Rust forces you to handle the absence of a value (`Some(v)` / `None`) and fallible operations (`Ok(v)` / `Err(e)`) explicitly via exhaustive `match` statements or the `?` propagation operator.",
+          "**4. Best-in-Class Tooling (`cargo`):** Coming from CMake or fragmented JS tooling, `cargo` feels like magic. One official CLI handles dependency resolution (`Cargo.toml`), building, unit/integration testing (`cargo test`), linting (`cargo clippy`), formatting (`cargo fmt`), and documentation.",
+          "**5. WebAssembly (Wasm) & Tooling Speed:** Because Rust compiles directly to compact Wasm binaries without bundling a heavy runtime, it has become the go-to language for browser-side compute, edge workers, and next-gen developer tools (like SWC, Biome, and Rolldown)."
+        ]
+      },
+      {
+        heading: "3. The Cons: The Honest Reality Nobody Puts in Hype Posts",
+        paragraphs: [
+          "Every language has tradeoffs, and Rust's downsides are very real when you're shipping software on a deadline:",
+          "**1. Steep Learning Curve & Fighting the Borrow Checker:** Your first few weeks in Rust will humble you—even if you're a senior developer. Data structures with shared ownership or cycles (like doubly linked lists, graphs, or observer callbacks) require switching mental models to arena indices, `Rc<RefCell<T>>`, or `Arc<Mutex<T>>`.",
+          "**2. Slow Compile Times:** Rust does massive work at compile time: monomorphizing generic functions, checking lifetimes, running heavy procedural macros (`serde`, `tokio`, `sqlx`), and feeding huge IR to LLVM. While Go compiles giant projects in 2 seconds, a medium Rust workspace can easily take 30–120 seconds for clean builds.",
+          "**3. Async Rust Complexity:** Writing synchronous Rust is clean; writing async Rust with `tokio` introduces `Pin`, `Send + 'static` bounds on spawned futures, trait-object async friction, and subtle lock-holding issues across `.await` points.",
+          "**4. Overkill for Standard CRUD & Rapid MVPs:** If you are building a normal SaaS dashboard, e-commerce backend, or startup MVP where business requirements change every week, Rust's strictness slows down prototyping compared to TypeScript, Go, or Python."
+        ],
+        codeLabel: "Quick Decision Matrix: Should You Use Rust for This Project?",
+        code: `IDEAL FOR RUST                              BETTER WITH GO / TS / PYTHON
+───────────────────────────────────────     ───────────────────────────────────────
+• High-throughput proxies, KV stores        • Standard REST/GraphQL CRUD APIs
+• CLI tools, compilers, JS bundlers         • Rapid startup MVPs & UI iteration
+• WebAssembly (Wasm) browser modules        • Glue scripts & quick automations
+• Embedded systems, OS/kernel modules       • ML/Data notebooks & AI orchestration
+• Cost-critical cloud workloads at scale    • Teams prioritizing onboarding speed`
+      }
+    ],
+    rememberTitle: "Things I Want To Remember 🌸",
+    rememberItems: [
+      "<strong>Compile-Time Safety:</strong> Rust prevents use-after-free, null crashes, and data races at compile time via Ownership, Borrowing (<code>&T</code> vs <code>&mut T</code>), and Lifetimes—without a Garbage Collector.",
+      "<strong>Top Strengths:</strong> Tiny memory footprint, flat P99 latency, <code>Option</code>/<code>Result</code> error safety, fearless concurrency, and unified <code>cargo</code> tooling.",
+      "<strong>Real Tradeoffs:</strong> Steep learning curve, verbose shared-state patterns (<code>Arc&lt;Mutex&lt;T&gt;&gt;</code>), complex async ergonomics, and noticeably slower compile times via LLVM.",
+      "<strong>Engineering Rule:</strong> Don't rewrite a working CRUD app in Rust for clout—save Rust for hot paths, Wasm, CLIs, and latency-sensitive infrastructure."
+    ],
+    closing: "Rust won't magically fix bad architecture, and fighting the Borrow Checker at 2 AM is a rite of passage—but once your code finally compiles, the confidence that it won't segfault in production is unmatched. 🌸",
+    signature: "Jill"
+  },
+  es: {
+    title: "Querido Diario, Análisis Técnico de Rust: Ownership, el Borrow Checker y Sus Pros y Contras Reales 🌸",
+    date: "16 de diciembre de 2026",
+    subtitle: "Más allá del meme de 'Reescríbelo en Rust': seguridad de memoria sin Garbage Collector, concurrencia segura, tiempos de compilación y cuándo sí conviene usarlo por Jill",
+    back: 'Volver al Inicio',
+    intro: "Si pasas cinco minutos en redes de programación, alguien te va a decir que <strong>'lo reescribas en Rust'</strong>. Más allá del meme, Rust sí ha transformado la infraestructura moderna—desde el kernel de Linux y microVMs como AWS Firecracker hasta herramientas como Rolldown y SWC. Hoy analicemos sin fanatismo cómo funciona por dentro y cuáles son sus pros y contras reales.",
+    introDesc: "¿Cómo logra Rust rendimiento de nivel C y seguridad de memoria sin Garbage Collector? ¿Por qué pelear con el Borrow Checker nos da golpes de humildad al inicio, por qué compila tan lento y cuándo es exagerado frente a Go o TypeScript? Aquí va el análisis técnico honesto.",
+    bannerLabel: "Documentación Oficial de Rust (The Rust Book):",
+    bannerUrl: "https://doc.rust-lang.org/book/",
+    sections: [
+      {
+        heading: "1. La Idea Central: Seguridad de Memoria en Tiempo de Compilación (Sin GC)",
+        paragraphs: [
+          "Para entender Rust hay que mirar el dilema histórico que enfrentaban todos los lenguajes:",
+          "• **Gestión Manual (C / C++):** Velocidad máxima sin pausas de runtime, pero tarde o temprano cometemos errores humanos: *use-after-free*, *double free*, punteros colgantes y desbordamientos de búfer (causantes de ~70% de las vulnerabilidades graves en sistemas C/C++).",
+          "• **Garbage Collector (Java, Go, JavaScript, Python):** Cómodo y seguro porque un recolector limpia la memoria en ejecución, pero consume más RAM y genera pausas impredecibles que afectan la latencia P99.",
+          "**Rust toma un tercer camino:** impone reglas estrictas **en tiempo de compilación** mediante tres pilares: **Ownership** (cada valor tiene un único dueño y se libera al salir de su ámbito), **Borrowing** (múltiples lectores inmutables `&T` O un único escritor mutable `&mut T`, nunca ambos a la vez) y **Lifetimes** (`'a`, garantizando que ninguna referencia sobreviva al dato original)."
+        ],
+        codeLabel: "Modelos de Memoria: C++ vs. Go/JS vs. Rust",
+        code: `C / C++ (Manual)                 Go / JS / Java (GC)              Rust (Ownership)
+─────────────────────            ─────────────────────            ─────────────────────
+• Sin GC en runtime              • Pausas de GC en runtime        • Sin GC en runtime
+• Control total de RAM           • Mayor consumo de memoria       • Latencia P99 predecible
+• Riesgos: UAF, null,            • Seguro por defecto             • El compilador bloquea UAF,
+  data races en ejecución          (aún permite data races)         null y data races ANTES
+                                                                    de generar el binario`
+      },
+      {
+        heading: "2. Los Pros: Donde Rust Realmente Brilla",
+        paragraphs: [
+          "**1. Seguridad de Memoria y Latencia Predecible:** Sin un Garbage Collector escaneando el heap a mitad de una petición, los servicios en Rust mantienen latencias P99 planas usando una fracción mínima de RAM (frecuentemente 5x a 10x menos memoria que JVM o Node.js).",
+          "**2. Concurrencia Sin Miedo (`Send` y `Sync`):** En casi cualquier lenguaje, las condiciones de carrera entre hilos explotan en silencio a las 3 de la mañana. En Rust, el sistema de tipos usa `Send` y `Sync` para impedir que compiles código que comparta estado mutable sin sincronización.",
+          "**3. Adiós al `null` y Excepciones Ocultas (`Option<T>` y `Result<T, E>`):** Rust obliga a manejar valores ausentes (`Some` / `None`) y errores (`Ok` / `Err`) de forma explícita mediante `match` exhaustivo o el operador `?`.",
+          "**4. Herramientas de Primer Nivel (`cargo`):** Quien haya sufrido con CMake agradece `cargo` desde el día uno: un solo CLI oficial gestiona dependencias (`Cargo.toml`), compilación, tests (`cargo test`), linter (`cargo clippy`), formateo (`cargo fmt`) y docs.",
+          "**5. WebAssembly (Wasm) y Herramientas de Build:** Al compilar directo a Wasm compacto sin empaquetar un runtime pesado, Rust lidera módulos de cómputo en navegador, edge workers y bundlers modernos (SWC, Biome, Rolldown)."
+        ]
+      },
+      {
+        heading: "3. Los Contras: Lo Que Casi Nadie Cuenta en los Hilos de Hype",
+        paragraphs: [
+          "Ningún lenguaje es mágico, y las desventajas de Rust se sienten muchísimo cuando tienes fechas de entrega reales:",
+          "**1. Curva de Aprendizaje Empinada (Pelear con el Borrow Checker):** Tus primeras semanas en Rust te ponen los pies en la tierra, aunque tengas años programando. Estructuras con referencias compartidas o ciclos (listas doblemente enlazadas, grafos o callbacks) exigen cambiar el chip hacia índices en arena, `Rc<RefCell<T>>` o `Arc<Mutex<T>>`.",
+          "**2. Tiempos de Compilación Lentos:** Rust hace muchísimo trabajo al compilar: monomorfización de genéricos, validación de lifetimes, macros procedurales pesadas (`serde`, `tokio`, `sqlx`) y optimización LLVM. Donde Go compila en 2 segundos, un workspace mediano en Rust puede tardar 30 a 120 segundos en builds limpios.",
+          "**3. Complejidad de Rust Asíncrono:** Escribir Rust síncrono es agradable; escribir Rust asíncrono con `tokio` introduce `Pin`, restricciones `Send + 'static` en tareas concurrentes y fricción al mantener locks cruzando puntos `.await`.",
+          "**4. Exagerado para CRUD Estándar y MVPs Rápidos:** Si estás creando un panel administrativo, un e-commerce o un MVP donde las reglas de negocio cambian cada semana, la rigidez de Rust frena la velocidad de entrega frente a TypeScript, Go o Python."
+        ],
+        codeLabel: "Matriz Rápida: ¿Cuándo Usar Rust y Cuándo Evitarlo?",
+        code: `IDEAL PARA RUST                             MEJOR CON GO / TS / PYTHON
+───────────────────────────────────────     ───────────────────────────────────────
+• Proxies de alto tráfico, motores KV       • APIs CRUD estándar (REST/GraphQL)
+• CLIs, compiladores, bundlers JS           • MVPs rápidos y dashboards SaaS
+• Módulos WebAssembly (Wasm) en navegador   • Scripts de automatización y pegamento
+• Embebidos, drivers y sistemas operativos  • Notebooks de datos y orquestación IA
+• Cargas cloud críticas en costo/CPU        • Equipos que priorizan onboarding ágil`
+      }
+    ],
+    rememberTitle: "Cosas que quiero recordar 🌸",
+    rememberItems: [
+      "<strong>Seguridad en Compilación:</strong> Rust evita use-after-free, crashes por null y data races antes de ejecutar mediante Ownership, Borrowing (<code>&T</code> vs <code>&mut T</code>) y Lifetimes—sin Garbage Collector.",
+      "<strong>Grandes Ventajas:</strong> Bajo consumo de RAM, latencia P99 estable, errores explícitos con <code>Option</code>/<code>Result</code>, concurrencia verificada y ecosistema unificado con <code>cargo</code>.",
+      "<strong>Desventajas Reales:</strong> Curva de aprendizaje dura, verbosidad con estado compartido (<code>Arc&lt;Mutex&lt;T&gt;&gt;</code>), async complejo y compilación lenta en LLVM.",
+      "<strong>Regla Práctica:</strong> No reescribas un CRUD que ya funciona solo por moda; reserva Rust para rutas críticas de rendimiento, Wasm, CLIs e infraestructura."
+    ],
+    closing: "Rust no arregla una mala arquitectura por arte de magia, y pelear con el Borrow Checker a las 2 AM es casi un rito de iniciación; pero cuando tu código por fin compila, la tranquilidad de que no explotará por memoria en producción no tiene precio. 🌸",
+    signature: "Jill"
+  },
+  pt: {
+    title: "Querido Diário, Análise Técnica do Rust: Ownership, Borrow Checker e Prós e Contras Reais 🌸",
+    date: "16 de dezembro de 2026",
+    subtitle: "Além do meme 'Reescreva em Rust': segurança de memória sem Garbage Collector, concorrência segura, tempo de compilação e quando realmente usar por Jill",
+    back: 'Voltar ao Início',
+    intro: "Se você passar cinco minutos em comunidades de programação, alguém vai sugerir <strong>'reescrever em Rust'</strong>. Além dos memes, o Rust realmente transformou a infraestrutura moderna—do kernel Linux e microVMs como AWS Firecracker a bundlers como Rolldown e SWC. Hoje vamos analisar sem exagero como ele funciona por dentro e seus prós e contras reais.",
+    introDesc: "Como o Rust entrega performance nível C e segurança de memória sem Garbage Collector? Por que lutar contra o Borrow Checker exige humildade no começo, por que a compilação demora e quando ele é exagero perto de Go ou TypeScript? Confira a análise técnica.",
+    bannerLabel: "Documentação Oficial do Rust (The Rust Book):",
+    bannerUrl: "https://doc.rust-lang.org/book/",
+    sections: [
+      {
+        heading: "1. A Ideia Central: Segurança de Memória na Compilação (Sem GC)",
+        paragraphs: [
+          "Para entender o Rust, precisamos olhar o dilema histórico de memória:",
+          "• **Gerenciamento Manual (C / C++):** Velocidade máxima sem pausas em runtime, porém sujeito a erros humanos inevitáveis como *use-after-free*, *double free*, ponteiros inválidos e *buffer overflows*.",
+          "• **Garbage Collector (Java, Go, JavaScript, Python):** Seguro e prático, pois o coletor limpa a memória automaticamente, mas consome mais RAM e gera pausas imprevisíveis na latência de cauda (P99).",
+          "**O Rust escolhe um terceiro caminho:** impõe regras rígidas **em tempo de compilação** usando **Ownership** (cada valor tem um único dono e é liberado ao sair do escopo), **Borrowing** (múltiplos leitores `&T` OU um único escritor `&mut T`, nunca ambos) e **Lifetimes** (`'a`, garantindo que referências nunca vivam mais que os dados)."
+        ],
+        codeLabel: "Modelos de Memória: C++ vs. Go/JS vs. Rust",
+        code: `C / C++ (Manual)                 Go / JS / Java (GC)              Rust (Ownership)
+─────────────────────            ─────────────────────            ─────────────────────
+• Sem GC em runtime              • Pausas de GC em runtime        • Sem GC em runtime
+• Controle total de RAM          • Maior consumo de memória       • Latência P99 previsível
+• Riscos: UAF, null,             • Seguro por padrão              • Compilador bloqueia UAF,
+  data races em execução           (data races ainda ocorrem)       null e data races ANTES
+                                                                    de gerar o binário`
+      },
+      {
+        heading: "2. Os Prós: Onde o Rust Realmente Brilha",
+        paragraphs: [
+          "**1. Segurança de Memória e Latência Estável:** Sem Garbage Collector varrendo a heap durante requisições, serviços em Rust entregam latências P99 planas com fração mínima de RAM (muitas vezes 5x a 10x menor que JVM ou Node.js).",
+          "**2. Concorrência Sem Medo (`Send` e `Sync`):** Em muitas linguagens, *data races* surgem silenciosamente em produção. Em Rust, o sistema de tipos com `Send` e `Sync` impede compilar estado mutável compartilhado sem sincronização.",
+          "**3. Sem `null` e Sem Exceções Ocultas (`Option<T>` e `Result<T, E>`):** O Rust obriga a tratar valores ausentes (`Some` / `None`) e falhas (`Ok` / `Err`) explicitamente com `match` exaustivo ou o operador `?`.",
+          "**4. Ferramental Unificado (`cargo`):** Um único CLI oficial gerencia dependências (`Cargo.toml`), build, testes (`cargo test`), linter (`cargo clippy`), formatação (`cargo fmt`) e docs.",
+          "**5. WebAssembly (Wasm) e Ferramentas Rápidas:** Compilando direto para Wasm compacto sem runtime pesado, domina módulos no navegador, edge workers e bundlers modernos (SWC, Biome, Rolldown)."
+        ]
+      },
+      {
+        heading: "3. Os Contras: A Realidade Que Não Aparece nos Memes",
+        paragraphs: [
+          "Toda escolha técnica tem custos, e as desvantagens do Rust pesam bastante quando há prazos curtos:",
+          "**1. Curva de Aprendizado Íngreme:** As primeiras semanas lutando com o Borrow Checker testam qualquer desenvolvedor sênior. Estruturas cíclicas ou compartilhadas (listas duplamente ligadas, grafos) exigem padrões como índices de arena, `Rc<RefCell<T>>` ou `Arc<Mutex<T>>`.",
+          "**2. Compilação Lenta:** Monomorfização de genéricos, validação de lifetimes, macros procedurais pesadas (`serde`, `tokio`, `sqlx`) e otimizações LLVM fazem builds limpos levarem de 30 a 120 segundos—bem mais lentos que Go.",
+          "**3. Complexidade do Async Rust:** Rust síncrono é limpo; já o código assíncrono com `tokio` traz `Pin`, limites `Send + 'static` em tasks e cuidado ao segurar locks através de `.await`.",
+          "**4. Exagero para CRUD Padrão e MVPs:** Para dashboards SaaS, backends de e-commerce ou MVPs em constante mudança, TypeScript, Go ou Python entregam muito mais rápido."
+        ],
+        codeLabel: "Matriz de Decisão: Quando Usar Rust vs. Quando Evitar",
+        code: `IDEAL PARA RUST                             MELHOR COM GO / TS / PYTHON
+───────────────────────────────────────     ───────────────────────────────────────
+• Proxies de alto tráfego, bancos KV        • APIs CRUD padrão (REST/GraphQL)
+• CLIs, compiladores, bundlers JS           • MVPs rápidos e dashboards SaaS
+• Módulos WebAssembly (Wasm)                • Scripts de automação e integração
+• Embarcados, drivers e sistemas            • Notebooks de dados e orquestração IA
+• Cargas cloud sensíveis a custo de CPU     • Times focados em onboarding rápido`
+      }
+    ],
+    rememberTitle: "Coisas que quero lembrar 🌸",
+    rememberItems: [
+      "<strong>Segurança na Compilação:</strong> O Rust bloqueia use-after-free, erros de null e data races antes da execução via Ownership, Borrowing (<code>&T</code> vs <code>&mut T</code>) e Lifetimes—sem Garbage Collector.",
+      "<strong>Pontos Fortes:</strong> Baixo uso de RAM, latência P99 previsível, erros explícitos com <code>Option</code>/<code>Result</code>, concorrência verificada e <code>cargo</code> unificado.",
+      "<strong>Contras Reais:</strong> Curva de aprendizado dura, verbosidade com estado compartilhado (<code>Arc&lt;Mutex&lt;T&gt;&gt;</code>), async complexo e compilação lenta no LLVM.",
+      "<strong>Regra Prática:</strong> Não reescreva um CRUD funcional só por hype; use Rust em caminhos críticos de performance, Wasm, CLIs e infraestrutura."
+    ],
+    closing: "O Rust não conserta arquitetura ruim sozinho, e brigar com o Borrow Checker às 2 da manhã é quase um rito de passagem—mas quando o código finalmente compila, a confiança de que ele não vai quebrar por memória em produção é incomparável. 🌸",
+    signature: "Jill"
+  }
+};
+
+const currentContent = content[lang as keyof typeof content] || content.en;
+---
+
+<Layout title={currentContent.title} description={currentContent.subtitle}>
+  <Nav currentLang={lang} />
+  <main class="container">
+    <div class="content-wrapper">
+      <header class="blog-header">
+        <a href={`/${lang}/`} class="back-link">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m15 18-6-6 6-6"/>
+          </svg>
+          {currentContent.back}
+        </a>
+        <div class="post-meta">
+          <span class="post-date">{currentContent.date}</span>
+          <span class="post-separator">•</span>
+          <span class="post-author">Jill</span>
+        </div>
+        <h1 class="post-title">{currentContent.title}</h1>
+        <p class="post-subtitle">{currentContent.subtitle}</p>
+      </header>
+
+      <article class="post-card">
+        <div class="intro-box">
+          <p class="intro-lead" set:html={currentContent.intro} />
+          <p class="intro-description">{currentContent.introDesc}</p>
+        </div>
+
+        {currentContent.bannerUrl && (
+          <div class="banner-box">
+            <span class="banner-label">{currentContent.bannerLabel}</span>
+            <a href={currentContent.bannerUrl} target="_blank" rel="noopener noreferrer" class="banner-link">
+              {currentContent.bannerUrl}
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="external-icon">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                <polyline points="15 3 21 3 21 9"></polyline>
+                <line x1="10" y1="14" x2="21" y2="3"></line>
+              </svg>
+            </a>
+          </div>
+        )}
+
+        <div class="article-body">
+          {currentContent.sections.map((sec) => (
+            <section class="content-section">
+              <h2 class="section-heading">{sec.heading}</h2>
+              {sec.paragraphs.map((p) => (
+                <p class="section-paragraph" set:html={p.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*([^*]+)\*/g, '<em>$1</em>')} />
+              ))}
+              {sec.code && (
+                <div class="code-block-wrapper">
+                  {sec.codeLabel && <span class="code-label">{sec.codeLabel}</span>}
+                  <pre class="ascii-code"><code>{sec.code}</code></pre>
+                </div>
+              )}
+            </section>
+          ))}
+
+          <section class="remember-box">
+            <h2 class="remember-title">{currentContent.rememberTitle}</h2>
+            <ul class="remember-list">
+              {currentContent.rememberItems.map((item) => (
+                <li class="remember-item">
+                  <span class="remember-dot">🌸</span>
+                  <div class="remember-text" set:html={item} />
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <div class="conclusion-box">
+            <p class="closing-paragraph">{currentContent.closing}</p>
+            <p class="closing-callout">Keep learning & building! 🌸</p>
+            <div class="closing-signature">
+              <span>With love & code,</span>
+              <div class="signature-name">{currentContent.signature}</div>
+            </div>
+          </div>
+        </div>
+
+        <BlogNavigation currentSlug="blog-rust-pros-cons" />
+
+        <div class="comments-wrapper">
+          <CommentsSection 
+            client:load 
+            lang={lang} 
+            postSlug="blog-rust-pros-cons" 
+          />
+        </div>
+      </article>
+    </div>
+  </main>
+  <Animations />
+</Layout>
+
+<style>
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+  }
+
+  .content-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .blog-header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #ff9ec4;
+    text-decoration: none;
+    font-size: 0.95rem;
+    font-weight: 500;
+    transition: transform 0.2s ease, color 0.2s ease;
+    align-self: flex-start;
+  }
+
+  .back-link:hover {
+    color: #ffb8d4;
+    transform: translateX(-4px);
+  }
+
+  .post-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #94a3b8;
+    font-size: 0.9rem;
+  }
+
+  .post-title {
+    font-size: 2.25rem;
+    font-weight: 800;
+    line-height: 1.25;
+    color: #f8fafc;
+    letter-spacing: -0.02em;
+  }
+
+  .post-subtitle {
+    font-size: 1.15rem;
+    color: #94a3b8;
+    line-height: 1.5;
+  }
+
+  .post-card {
+    background: rgba(30, 41, 59, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 1.25rem;
+    padding: 2.5rem;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+  }
+
+  .intro-box {
+    background: rgba(255, 158, 196, 0.05);
+    border-left: 4px solid #ff9ec4;
+    padding: 1.5rem 1.75rem;
+    border-radius: 0.5rem 1rem 1rem 0.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .intro-lead {
+    font-size: 1.2rem;
+    line-height: 1.7;
+    color: #f1f5f9;
+    margin-bottom: 0.75rem;
+  }
+
+  .intro-lead :global(strong) {
+    color: #ff9ec4;
+  }
+
+  .intro-description {
+    font-size: 1.05rem;
+    line-height: 1.6;
+    color: #cbd5e1;
+    margin: 0;
+  }
+
+  .banner-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid rgba(255, 158, 196, 0.2);
+    border-radius: 0.75rem;
+    padding: 0.85rem 1.25rem;
+    margin-bottom: 2.5rem;
+    font-size: 0.9rem;
+  }
+
+  .banner-label {
+    color: #94a3b8;
+  }
+
+  .banner-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: #ff9ec4;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    font-weight: 500;
+    word-break: break-all;
+    transition: color 0.2s ease;
+  }
+
+  .banner-link:hover {
+    color: #ffb8d4;
+  }
+
+  .external-icon {
+    flex-shrink: 0;
+  }
+
+  .article-body {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+  }
+
+  .content-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .section-heading {
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: #f8fafc;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding-bottom: 0.5rem;
+    margin-top: 0.5rem;
+  }
+
+  .section-paragraph {
+    font-size: 1.05rem;
+    line-height: 1.75;
+    color: #cbd5e1;
+    margin: 0;
+  }
+
+  .section-paragraph :global(strong) {
+    color: #f8fafc;
+    font-weight: 600;
+  }
+
+  .section-paragraph :global(code) {
+    background: rgba(15, 23, 42, 0.8);
+    color: #ff9ec4;
+    padding: 0.2rem 0.4rem;
+    border-radius: 0.3rem;
+    font-size: 0.95em;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    border: 1px solid rgba(255, 158, 196, 0.2);
+  }
+
+  .code-block-wrapper {
+    background: #090d16;
+    border: 1px solid rgba(255, 158, 196, 0.2);
+    border-radius: 0.85rem;
+    overflow: hidden;
+    margin: 1.25rem 0;
+  }
+
+  .code-label {
+    display: block;
+    background: rgba(255, 158, 196, 0.08);
+    color: #ff9ec4;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 0.6rem 1.25rem;
+    border-bottom: 1px solid rgba(255, 158, 196, 0.15);
+    letter-spacing: 0.03em;
+  }
+
+  .ascii-code {
+    margin: 0;
+    padding: 1.25rem;
+    overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: #38bdf8;
+  }
+
+  .remember-box {
+    background: linear-gradient(135deg, rgba(255, 158, 196, 0.1) 0%, rgba(147, 51, 234, 0.08) 100%);
+    border: 1px solid rgba(255, 158, 196, 0.25);
+    border-radius: 1rem;
+    padding: 2rem;
+    margin-top: 1rem;
+  }
+
+  .remember-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #ff9ec4;
+    margin-bottom: 1.25rem;
+  }
+
+  .remember-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .remember-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .remember-dot {
+    font-size: 1.1rem;
+    line-height: 1.5;
+  }
+
+  .remember-text {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: #cbd5e1;
+  }
+
+  .remember-text :global(strong) {
+    color: #fff;
+    font-weight: 600;
+  }
+
+  .remember-text :global(code) {
+    background: rgba(15, 23, 42, 0.8);
+    color: #ff9ec4;
+    padding: 0.15rem 0.35rem;
+    border-radius: 0.25rem;
+    font-size: 0.9em;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  .conclusion-box {
+    background: rgba(15, 23, 42, 0.6);
+    border-radius: 1rem;
+    padding: 1.75rem;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  .closing-paragraph {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: #cbd5e1;
+    margin-bottom: 1.25rem;
+  }
+
+  .closing-callout {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #ff9ec4;
+    margin-bottom: 1.5rem;
+  }
+
+  .closing-signature {
+    color: #94a3b8;
+    font-size: 0.95rem;
+  }
+
+  .signature-name {
+    font-weight: 700;
+    color: #f8fafc;
+    margin-top: 0.25rem;
+  }
+
+  .comments-wrapper {
+    margin-top: 3rem;
+  }
+
+  @media (max-width: 768px) {
+    .container {
+      padding: 1.5rem 1rem;
+    }
+    
+    .post-card {
+      padding: 1.5rem;
+    }
+
+    .post-title {
+      font-size: 1.75rem;
+    }
+  }
+</style>
